@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ドラクエ風ターン制バトル</title>
+  <style>
+    body {
+      font-family: "ＭＳ Ｐゴシック", sans-serif;
+      background-color: #000;
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    #game {
+      max-width: 600px;
+      margin: auto;
+      border: 3px solid #fff;
+      padding: 15px;
+      border-radius: 10px;
+      background-color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 6vw;
+      margin: 10px 0;
+    }
+    .status {
+      margin: 10px 0;
+      padding: 10px;
+      border: 2px solid #888;
+      border-radius: 8px;
+      background: #222;
+      font-size: 4vw;
+    }
+    .character img {
+      width: 120px;
+      height: auto;
+    }
+    .command {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .command button {
+      flex: 1 1 40%;
+      min-width: 120px;
+      padding: 15px;
+      font-size: 5vw;
+      border: none;
+      border-radius: 10px;
+      background-color: #444;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .command button:active {
+      background-color: #666;
+    }
+    #log {
+      margin-top: 15px;
+      padding: 10px;
+      height: 150px;
+      overflow-y: auto;
+      border: 1px solid #555;
+      background: #000;
+      text-align: left;
+      font-size: 3.8vw;
+      line-height: 1.4em;
+    }
+    @media (min-width: 600px) {
+      h1 { font-size: 28px; }
+      .status { font-size: 18px; }
+      .command button { font-size: 18px; padding: 12px; }
+      #log { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <h1>⚔ ドラクエ風バトル ⚔</h1>
+
+    <div>
+      <div class="status character">
+        <h2>プレイヤー</h2>
+        <!-- プレイヤー画像 -->
+        <img src="https://i.imgur.com/7yUvePI.png" alt="プレイヤー">
+        <p>HP: <span id="player-hp">50</span></p>
+      </div>
+
+      <div class="status character">
+        <h2>スライム</h2>
+        <!-- スライム画像 -->
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/59/Dragon_Quest_Slime.png" alt="スライム">
+        <p>HP: <span id="enemy-hp">30</span></p>
+      </div>
+
+      <div class="command">
+        <button onclick="attack()">こうげき</button>
+        <button onclick="heal()">かいふく</button>
+      </div>
+
+      <div id="log"></div>
+    </div>
+  </div>
+
+  <script>
+    let playerHP = 50;
+    let enemyHP = 30;
+    let playerTurn = true;
+
+    const log = document.getElementById("log");
+    const playerHPSpan = document.getElementById("player-hp");
+    const enemyHPSpan = document.getElementById("enemy-hp");
+
+    function writeLog(message) {
+      log.innerHTML += message + "<br>";
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function updateStatus() {
+      playerHPSpan.textContent = playerHP;
+      enemyHPSpan.textContent = enemyHP;
+    }
+
+    function attack() {
+      if (!playerTurn) return;
+      const damage = Math.floor(Math.random() * 8) + 5;
+      enemyHP -= damage;
+      writeLog(`プレイヤーの攻撃！ スライムに${damage}のダメージ！`);
+      updateStatus();
+      checkBattle();
+      if (enemyHP > 0) {
+        playerTurn = false;
+        setTimeout(enemyAttack, 1000);
+      }
+    }
+
+    function heal() {
+      if (!playerTurn) return;
+      const recovery = Math.floor(Math.random() * 10) + 8;
+      playerHP += recovery;
+      if (playerHP > 50) playerHP = 50;
+      writeLog(`プレイヤーはHPを${recovery}回復した！`);
+      updateStatus();
+      playerTurn = false;
+      setTimeout(enemyAttack, 1000);
+    }
+
+    function enemyAttack() {
+      const damage = Math.floor(Math.random() * 6) + 3;
+      playerHP -= damage;
+      writeLog(`スライムの攻撃！ プレイヤーは${damage}のダメージ！`);
+      updateStatus();
+      checkBattle();
+      playerTurn = true;
+    }
+
+    function checkBattle() {
+      if (playerHP <= 0) {
+        playerHP = 0;
+        updateStatus();
+        writeLog("<b>プレイヤーは倒れてしまった…</b>");
+        gameOver();
+      } else if (enemyHP <= 0) {
+        enemyHP = 0;
+        updateStatus();
+        writeLog("<b>スライムをたおした！</b>");
+        gameOver();
+      }
+    }
+
+    function gameOver() {
+      document.querySelectorAll(".command button").forEach(btn => btn.disabled = true);
+    }
+
+    // 初期メッセージ
+    writeLog("スライムがあらわれた！");
+    updateStatus();
+  </script>
+</body>
+</html>
